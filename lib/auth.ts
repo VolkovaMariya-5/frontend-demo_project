@@ -24,12 +24,23 @@ export interface Task {
   createdAt: string
 }
 
+function setFrontendCookie(token: string | null) {
+  if (typeof document === 'undefined') return
+  if (token) {
+    const expires = new Date(Date.now() + 3 * 60 * 60 * 1000).toUTCString()
+    document.cookie = `accessToken=${token}; path=/; expires=${expires}; SameSite=Lax`
+  } else {
+    document.cookie = 'accessToken=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT'
+  }
+}
+
 export async function login(email: string, password: string) {
   const data = await apiRequest<{ accessToken: string }>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
   })
   setToken(data.accessToken)
+  setFrontendCookie(data.accessToken)
   return data
 }
 
@@ -39,6 +50,7 @@ export async function register(name: string, email: string, password: string) {
     body: JSON.stringify({ name, email, password }),
   })
   setToken(data.accessToken)
+  setFrontendCookie(data.accessToken)
   return data
 }
 
@@ -47,6 +59,7 @@ export async function logout() {
     method: 'POST',
   })
   setToken(null)
+  setFrontendCookie(null)
   return result
 }
 
